@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página no encontrada - Strixhaven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            min-height: 100vh;
+            background-color: #020617;
+            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 50%, #020617 100%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+            font-family: 'Lora', serif;
+        }
+
+        .font-magical { font-family: 'Cinzel', serif; }
+        .magical-glow { box-shadow: 0 0 50px rgba(245, 158, 11, 0.15); }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8 relative overflow-hidden">
+
+    <!-- Decoración de fondo -->
+    <div class="fixed inset-0 pointer-events-none opacity-20 z-0">
+        <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-amber-500/20 blur-[150px] rounded-full"></div>
+        <div class="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-purple-500/20 blur-[150px] rounded-full"></div>
+    </div>
+
+    <!-- Tarjeta de Error -->
+    <div class="w-full max-w-2xl relative z-10 flex flex-col items-center text-center">
+        
+        <div class="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-[3rem] p-10 w-full magical-glow relative overflow-hidden shadow-2xl">
+            <!-- Brillo superior -->
+            <div class="absolute inset-0 bg-gradient-to-b from-amber-500/10 to-transparent pointer-events-none"></div>
+            
+            <img src="img/strix.png" alt="Strixhaven Logo" class="w-32 mx-auto mb-6 object-contain drop-shadow-md relative z-10">
+            
+            <h1 class="text-6xl md:text-8xl font-black font-magical text-amber-500 tracking-widest uppercase drop-shadow-md mb-2 relative z-10">404</h1>
+            <h2 class="text-xl md:text-2xl font-magical text-slate-300 tracking-wider uppercase mb-6 relative z-10">Vacío en el Archivo</h2>
+            
+            <div class="bg-black/40 border border-white/10 rounded-2xl p-6 shadow-inner mb-10 relative z-10">
+                <p class="text-slate-300 text-lg md:text-xl italic font-light leading-relaxed">
+                    "Este libro no se encuentra en la Biblioplex, por favor regresa al registro."
+                </p>
+            </div>
+
+            <a href="index.html" class="inline-block relative z-10 bg-slate-800 hover:bg-amber-600 text-amber-500 hover:text-slate-900 border border-amber-600/50 hover:border-amber-600 font-bold py-4 px-8 rounded-xl text-sm md:text-lg transition-all duration-300 font-magical tracking-widest uppercase shadow-lg hover:shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                Volver al Registro
+            </a>
+            
+        </div>
+    </div>
+
+</body>
+</html>

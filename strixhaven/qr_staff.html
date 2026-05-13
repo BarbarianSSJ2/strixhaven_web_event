@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso VIP - Strixhaven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            min-height: 100vh;
+            background-color: #020617;
+            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 50%, #020617 100%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+            font-family: 'Lora', serif;
+            overflow: hidden;
+        }
+        .font-magical { font-family: 'Cinzel', serif; }
+        .magical-glow { box-shadow: 0 0 50px rgba(139, 92, 246, 0.15); }
+    </style>
+</head>
+<body class="flex items-center justify-center p-8 relative">
+
+    <!-- Decoración de fondo estática -->
+    <div class="fixed inset-0 pointer-events-none opacity-20 z-0">
+        <div class="absolute -top-32 -left-32 w-[600px] h-[600px] bg-purple-600/20 blur-[150px] rounded-full"></div>
+        <div class="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-blue-600/20 blur-[150px] rounded-full"></div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div class="w-full max-w-2xl relative z-10 flex flex-col items-center transition-opacity duration-700">
+        
+        <div class="bg-slate-900/60 backdrop-blur-md border border-white/10 rounded-[3rem] p-10 flex flex-col items-center text-center magical-glow relative overflow-hidden w-full">
+            <div class="absolute inset-0 bg-gradient-to-b from-purple-500/5 to-transparent pointer-events-none"></div>
+            
+            <img src="img/strix.png" alt="Strixhaven Logo" class="w-24 mb-4 object-contain drop-shadow-md">
+            
+            <h1 class="text-3xl md:text-5xl font-black font-magical text-purple-400 tracking-widest uppercase drop-shadow-md mb-2">Portal de VIP</h1>
+            <h2 class="text-slate-300 tracking-[0.2em] uppercase text-xs md:text-sm mb-8">Asignación Directa de Facultades</h2>
+
+            <!-- Código QR Dinámico apuntando a ?staff=true -->
+            <div class="bg-white p-4 rounded-3xl shadow-2xl mb-8 transform hover:scale-105 transition-transform border-4 border-purple-500/30">
+                <!-- NOTA: Cambia "TUSITIO.COM" por la URL real de tu servidor donde está alojado el index.html -->
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://ericportnoy.gg/strixhaven/index.html?staff=true" alt="Código QR VIP" class="w-48 h-48 md:w-64 md:h-64 object-contain rounded-2xl">
+            </div>
+
+            <p class="font-magical text-purple-300 text-base md:text-lg tracking-wider uppercase mb-2">
+                Escanea para asignar un kit específico
+            </p>
+            <p class="text-slate-400 text-xs md:text-sm max-w-md italic">
+                Usa este enlace secreto únicamente con los alumnos que ya tienen una decisión tomada o para agilizar la fila de registro. El jugador no tendrá que contestar preguntas.
+            </p>
+
+            <div class="w-full border-t border-white/10 pt-6 mt-8 flex flex-col items-center">
+                <a href="admin.php" class="text-slate-500 font-magical text-xs tracking-[0.2em] uppercase hover:text-purple-400 transition-colors">
+                    ← Volver al Panel de Control
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

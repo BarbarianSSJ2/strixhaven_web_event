@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido a Strixhaven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            background-color: #020617;
+            background-image: radial-gradient(circle at center, #1e293b 0%, #0f172a 50%, #020617 100%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+            font-family: 'Lora', serif;
+        }
+
+        .font-magical { font-family: 'Cinzel', serif; }
+        .fade-in { animation: fadeIn 0.8s ease-in-out; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .magical-shadow { box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 0 0 15px rgba(217, 119, 6, 0.2); }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+        
+        .point-update { transition: all 0.3s; color: white !important; transform: scale(1.1); text-shadow: 0 0 15px white; }
+        
+        /* Animación para el Guardián de la Brújula */
+        @keyframes bounceGently {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-gentle { animation: bounceGently 2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-8 relative">
+
+    <div id="admin-indicator" class="absolute top-4 right-4 text-[10px] font-bold text-amber-600/50 uppercase tracking-widest hidden">
+        ✦ Modo Kiosco Activo
+    </div>
+
+    <!-- Indicador Secreto para el Staff -->
+    <div id="staff-indicator" class="absolute top-4 left-4 text-[10px] font-bold text-purple-400/60 uppercase tracking-widest hidden">
+        ✦ Selección Directa Habilitada
+    </div>
+
+    <!-- EL GUARDIÁN DE LA BRÚJULA (Para iPhones) -->
+    <div id="ios-compass-helper" class="fixed bottom-[70px] right-2 z-[90] hidden flex-col items-end animate-bounce-gentle pointer-events-auto">
+        <div class="bg-amber-500 text-slate-950 text-xs font-bold px-4 py-3 rounded-2xl shadow-[0_10px_25px_rgba(245,158,11,0.5)] flex items-start gap-2 max-w-[220px] border border-amber-300 relative z-10">
+            <span class="leading-tight">⚠️ Si ves el ícono de una <strong>brújula (🧭)</strong> aquí abajo, tócalo para abrir en Safari o perderás tu registro.</span>
+            <button onclick="document.getElementById('ios-compass-helper').remove()" class="text-slate-900 bg-amber-400/50 hover:bg-amber-400 rounded-full w-5 h-5 flex items-center justify-center font-black flex-shrink-0 transition-colors">✕</button>
+        </div>
+        <!-- Flecha apuntando hacia abajo -->
+        <div class="w-4 h-4 bg-amber-500 rotate-45 mr-6 -mt-2 border-r border-b border-amber-300 shadow-md relative z-0"></div>
+    </div>
+
+    <!-- Alerta Protectora contra Navegadores Integrados (WebView) -->
+    <div id="alerta-in-app" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/95 backdrop-blur-xl hidden">
+        <div class="bg-slate-900 border-2 border-amber-600 rounded-3xl p-8 max-w-md w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+            <div class="text-amber-500 text-5xl mb-4 font-magical animate-bounce">🧭</div>
+            <h3 class="text-2xl font-bold font-magical text-amber-500 mb-4 tracking-widest uppercase">Aviso del Oráculo</h3>
+            <p class="text-slate-300 mb-6 text-sm md:text-base leading-relaxed">
+                Estás abriendo el Biblioplex desde una aplicación externa. Para que el sistema <strong>guarde tu registro correctamente</strong>, necesitas usar tu navegador principal.
+            </p>
+            <div class="bg-slate-800 border border-slate-600 rounded-xl p-4 mb-6 text-left">
+                <p class="text-amber-400 font-bold text-sm mb-2 text-center">¿Cómo solucionarlo?</p>
+                <p class="text-slate-300 text-xs md:text-sm leading-relaxed text-center">
+                    Toca el ícono de opciones <strong class="text-white">(•••) o (Safari)</strong> en tu pantalla y selecciona <br><strong class="text-amber-500">"Abrir en el navegador"</strong>.<br><br>O presiona el botón inferior para copiar el enlace.
+                </p>
+            </div>
+            
+            <button onclick="copiarEnlaceMagico()" class="w-full bg-slate-800 hover:bg-amber-600 text-amber-500 hover:text-slate-900 border border-amber-600/50 hover:border-amber-600 py-4 rounded-xl font-magical text-xs md:text-sm tracking-widest transition-all flex items-center justify-center gap-2 uppercase shadow-lg">
+                <span id="txt-copiar" class="font-bold">📋 Copiar Enlace Directo</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-3xl w-full bg-slate-900/90 backdrop-blur-md border border-slate-700 text-slate-200 rounded-[2rem] magical-shadow p-6 md:p-10 fade-in relative overflow-hidden flex flex-col justify-center min-h-[80vh] md:min-h-[600px]">
+        
+        <!-- Decoración Esquinas -->
+        <div class="absolute top-0 left-0 w-12 h-12 md:w-20 md:h-20 border-t-2 border-l-2 border-amber-600/30 rounded-tl-[2rem]"></div>
+        <div class="absolute top-0 right-0 w-12 h-12 md:w-20 md:h-20 border-t-2 border-r-2 border-amber-600/30 rounded-tr-[2rem]"></div>
+        <div class="absolute bottom-0 left-0 w-12 h-12 md:w-20 md:h-20 border-b-2 border-l-2 border-amber-600/30 rounded-bl-[2rem]"></div>
+        <div class="absolute bottom-0 right-0 w-12 h-12 md:w-20 md:h-20 border-b-2 border-r-2 border-amber-600/30 rounded-br-[2rem]"></div>
+
+        <!-- Pantalla 1: Registro -->
+        <div id="pantalla-registro" class="relative z-10 w-full">
+            <div class="text-center py-4 md:py-8">
+                <img src="img/strix.png" alt="Strixhaven Logo" class="mx-auto w-32 md:w-48 mb-6 object-contain drop-shadow-md" onerror="this.style.display='none'">
+                
+                <h1 class="text-4xl md:text-6xl font-bold mb-4 font-magical text-amber-500 tracking-wider drop-shadow-md">Strixhaven</h1>
+                <h2 class="text-lg md:text-2xl font-magical text-slate-400 mb-8 tracking-widest uppercase">Ceremonia de Selección</h2>
+                <p class="mb-10 text-slate-300 text-base md:text-lg italic px-4">"Adéntrate en el Biblioplex. Las verdades de tu magia aguardan ser reveladas..."</p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto mb-10">
+                    <input type="text" id="nombreJugador" placeholder="Nombre..." class="w-full sm:w-1/2 p-4 text-lg bg-slate-800 border-b-2 border-slate-600 focus:outline-none focus:border-amber-500 text-amber-50 sm:rounded-tl-lg font-magical text-center placeholder-slate-500" autocomplete="off">
+                    <input type="text" id="apellidoJugador" placeholder="Apellido..." class="w-full sm:w-1/2 p-4 text-lg bg-slate-800 border-b-2 border-slate-600 focus:outline-none focus:border-amber-500 text-amber-50 sm:rounded-tr-lg font-magical text-center placeholder-slate-500" autocomplete="off">
+                </div>
+                
+                <button id="btn-comenzar" onclick="iniciarQuiz()" class="w-full max-w-lg mx-auto block bg-slate-800 hover:bg-amber-600 text-amber-500 hover:text-slate-900 border border-amber-600/50 hover:border-amber-600 font-bold py-4 px-8 rounded-xl text-lg md:text-xl transition-all duration-300 font-magical tracking-widest uppercase shadow-lg hover:shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                    Comenzar Evaluación
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla 1.5: Selección Directa (Staff Mode) -->
+        <div id="pantalla-seleccion" class="hidden relative z-10 w-full flex flex-col h-full justify-center">
+            <h2 class="text-2xl md:text-3xl font-magical text-amber-500 mb-2 tracking-widest uppercase text-center">Elige tu Destino</h2>
+            <p class="text-slate-400 italic text-center mb-8 px-4 text-sm md:text-base">Selecciona tu facultad directamente. Las opciones agotadas han sido selladas por el oráculo.</p>
+            <div id="contenedor-seleccion-facultades" class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 max-w-2xl mx-auto w-full">
+                <!-- Botones inyectados por JS -->
+            </div>
+        </div>
+
+        <!-- Pantalla 2: Preguntas -->
+        <div id="pantalla-quiz" class="hidden relative z-10 w-full flex flex-col h-full justify-between">
+            <div class="mb-6 flex justify-between items-center font-magical text-amber-600 tracking-widest uppercase text-xs md:text-sm">
+                <span id="indicador-pregunta">Pregunta I de VI</span>
+                <div class="flex space-x-2 md:space-x-3">
+                    <div id="p-dot-0" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-amber-500 shadow-[0_0_5px_#f59e0b]"></div>
+                    <div id="p-dot-1" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-slate-700"></div>
+                    <div id="p-dot-2" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-slate-700"></div>
+                    <div id="p-dot-3" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-slate-700"></div>
+                    <div id="p-dot-4" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-slate-700"></div>
+                    <div id="p-dot-5" class="w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 bg-slate-700"></div>
+                </div>
+            </div>
+            
+            <div class="flex-grow flex items-center justify-center mb-8 min-h-[6rem] md:min-h-[8rem]">
+                <h2 id="texto-pregunta" class="text-xl md:text-3xl font-medium text-amber-50 leading-relaxed text-center px-2 md:px-8 drop-shadow-sm">Cargando...</h2>
+            </div>
+            
+            <div id="contenedor-respuestas" class="space-y-3 md:space-y-4 w-full max-w-2xl mx-auto"></div>
+        </div>
+
+        <!-- Pantalla 3: Múltiples Vistas (Resultado, Cambio, Marcador o Ganador) -->
+        <div id="pantalla-resultado" class="hidden text-center fade-in relative z-10 py-2 md:py-4 w-full">
+            
+            <!-- Encabezados Generales -->
+            <h2 id="res-titulo-base" class="text-2xl md:text-4xl font-magical text-slate-300 mb-2">El oráculo ha hablado, <br class="md:hidden"><span id="res-nombre" class="text-amber-500 mt-2 inline-block"></span></h2>
+            <div id="res-subtitulo" class="text-slate-400 mb-6 text-sm md:text-base italic px-4"></div>
+            
+            <div id="tarjeta-facultad" class="p-6 md:p-10 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.6)] text-white mb-6 transform md:scale-105 transition-all border border-white/20 relative overflow-hidden group max-w-lg mx-auto w-full">
+                <div class="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-colors duration-700"></div>
+                
+                <div id="vista-resultado-normal" class="relative z-10 flex flex-col items-center">
+                    <div class="flex justify-center mb-6">
+                        <img id="res-logo" src="" alt="Símbolo" class="w-28 h-28 md:w-40 md:h-40 object-contain drop-shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-transform duration-500 group-hover:scale-110">
+                    </div>
+                    <h1 id="res-facultad" class="font-extrabold mb-4 uppercase font-magical drop-shadow-lg whitespace-nowrap text-center leading-tight w-full px-2 text-[clamp(1.5rem,6.5vw,3rem)] md:text-5xl">Facultad</h1>
+                    <p id="res-descripcion" class="text-base md:text-lg italic opacity-90 leading-relaxed font-light">Descripción...</p>
+
+                    <!-- Instrucciones de Kit -->
+                    <div id="instrucciones-kit" class="mt-8 w-full bg-slate-950/50 backdrop-blur-md border border-amber-500/30 rounded-2xl p-5 shadow-lg">
+                        <p class="text-amber-400 font-bold mb-4 text-sm md:text-base leading-snug">¡Ve a la caja a recoger tu kit mostrando esta pantalla!</p>
+                        <button onclick="abrirModalCambio()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 hover:border-amber-500 py-3 rounded-xl font-magical text-xs md:text-sm tracking-widest uppercase transition-all shadow-md">
+                            Solicitar Cambio de Facultad
+                        </button>
+                    </div>
+                </div>
+
+                <div id="vista-cambio-facultad" class="relative z-10 hidden flex flex-col h-full">
+                    <div id="botones-cambio" class="flex flex-row items-stretch justify-between gap-1 sm:gap-2 w-full mb-2"></div>
+                    <div id="lista-jugadores-cambio" class="mt-4 bg-black/40 rounded-2xl border border-white/10 p-3 md:p-5 text-left hidden shadow-inner flex-col max-h-[40vh]">
+                        <div class="border-b border-white/10 pb-2 mb-3 flex-shrink-0">
+                            <h4 id="titulo-lista-cambio" class="font-magical text-amber-500 text-xs md:text-sm tracking-widest uppercase flex items-center gap-2"></h4>
+                        </div>
+                        <ul id="ul-jugadores-cambio" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs md:text-sm text-slate-300 overflow-y-auto custom-scrollbar pr-2 pb-2 flex-grow"></ul>
+                        
+                        <div class="mt-3 pt-3 border-t border-white/10 text-center flex-shrink-0">
+                            <p class="text-[10px] md:text-xs text-amber-400/80 italic leading-snug">
+                                ⚠️ Ambos jugadores deben ir al mostrador y confirmar el cambio para poder actualizar la lista de alumnos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista de Kit Entregado (Espera a que inicie el evento) -->
+            <div id="vista-kit-entregado" class="relative z-10 hidden w-full flex flex-col items-center justify-center min-h-[40vh] fade-in">
+                <div class="relative mb-6">
+                    <div class="absolute inset-0 bg-white/5 blur-[40px] rounded-full scale-150 animate-pulse"></div>
+                    <img id="kit-entregado-logo" src="" alt="Escudo" class="w-32 h-32 md:w-40 md:h-40 object-contain relative z-10 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-transform hover:scale-105">
+                </div>
+                <h2 id="kit-entregado-facultad" class="font-extrabold mb-2 uppercase font-magical drop-shadow-md text-[clamp(1.5rem,7vw,3rem)] text-white text-center w-full whitespace-nowrap">Facultad</h2>
+                <p id="kit-entregado-lore" class="text-amber-400 text-sm md:text-base italic font-medium mb-8 text-center px-4">Lore...</p>
+                
+                <div class="bg-black/40 border border-white/10 rounded-2xl p-5 md:p-6 shadow-inner w-full max-w-md">
+                    <h3 class="text-xl md:text-2xl font-bold text-amber-500 font-magical mb-2 drop-shadow-md text-center">¡Acceso Concedido!</h3>
+                    <p class="text-slate-300 text-sm md:text-base text-center leading-relaxed">Has recibido tu acceso a la Biblioplex y a la universidad, toma asiento y espera más instrucciones.</p>
+                </div>
+            </div>
+
+            <!-- Vista Marcador -->
+            <div id="vista-marcador-cerrado" class="relative z-10 hidden w-full fade-in">
+                <h2 class="text-2xl md:text-4xl font-extrabold text-amber-500 font-magical mb-2 drop-shadow-md uppercase tracking-wider">La Batalla ha Iniciado</h2>
+                <p class="text-slate-300 mb-6 text-xs md:text-sm italic px-4">Demuestra tu valía. Así van los puntajes de las facultades:</p>
+                <div id="contenedor-marcador" class="w-full"></div>
+            </div>
+
+            <div id="vista-ganador-final" class="relative z-10 hidden w-full fade-in">
+                <h2 id="ganador-titulo-principal" class="text-2xl md:text-4xl font-extrabold text-amber-500 font-magical mb-6 drop-shadow-md tracking-wider leading-tight"></h2>
+                
+                <div id="tarjeta-ganador-final" class="p-8 md:p-10 rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.6)] text-white mb-6 transform transition-all relative overflow-hidden group max-w-2xl mx-auto w-full">
+                    <div id="bg-ganador-final" class="absolute inset-0 opacity-40 animate-pulse"></div>
+                    <div class="relative z-10 flex flex-col items-center">
+                        <img id="img-ganador-final" src="" class="w-32 h-32 md:w-48 md:h-48 object-contain drop-shadow-[0_0_30px_rgba(255,255,255,0.4)] mb-6 transition-transform duration-500 hover:scale-110">
+                        <h3 id="nombre-ganador-final" class="font-magical font-black uppercase mb-4 drop-shadow-lg whitespace-nowrap leading-tight text-center w-full px-2 text-[clamp(1.5rem,6.5vw,3rem)] md:text-5xl"></h3>
+                        <p id="mensaje-ganador-final" class="text-base md:text-xl italic opacity-90 leading-relaxed font-light text-center px-2 md:px-6"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÓN DE REINICIO (Para Admin y Staff) -->
+            <button id="btn-siguiente" onclick="siguienteAlumno()" class="hidden mx-auto text-slate-500 hover:text-amber-500 tracking-widest text-xs md:text-sm font-magical transition-colors mt-4 uppercase font-bold">
+                ← Evaluar al siguiente alumno
+            </button>
+        </div>
+
+    </div>
+
+    <!-- MODAL DE CAMBIO DE FACULTAD -->
+    <div id="modal-info-cambio" class="fixed inset-0 z-[60] flex items-center justify-center p-4 hidden bg-black/80 backdrop-blur-sm">
+        <div id="modal-info-cambio-caja" class="bg-slate-900 border-2 border-amber-600 rounded-3xl p-8 max-w-sm w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.2)] transform scale-95 opacity-0 transition-all duration-300">
+            <h3 class="text-2xl font-bold font-magical text-amber-500 mb-4 tracking-wider">Cambio de Facultad</h3>
+            <p class="text-slate-300 mb-8 text-sm md:text-base leading-relaxed">Ve al mostrador a pedir un cambio de facultad. Esto se podrá hacer <strong>únicamente</strong> mientras haya existencias de kits disponibles.</p>
+            <button onclick="cerrarModalCambio()" class="w-full bg-amber-600/10 hover:bg-amber-600 text-amber-500 hover:text-slate-900 border border-amber-600 py-3 rounded-xl font-magical uppercase tracking-widest transition-colors font-bold">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Alerta Mágica Universal -->
+    <div id="alerta-magica" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden bg-black/80 backdrop-blur-sm">
+        <div class="bg-slate-900 border-2 border-amber-600 rounded-3xl p-8 max-w-sm w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.2)]">
+            <h3 id="alerta-titulo" class="text-3xl font-bold font-magical text-amber-500 mb-4 tracking-widest">Aviso</h3>
+            <p id="alerta-mensaje" class="text-slate-300 mb-8 text-lg font-light leading-relaxed"></p>
+            <button id="btn-cerrar-alerta" onclick="document.getElementById('alerta-magica').classList.add('hidden')" class="w-full bg-amber-600/10 hover:bg-amber-600 text-amber-500 hover:text-slate-900 border border-amber-600 py-3 rounded-xl font-magical uppercase tracking-widest transition-colors font-bold">
+                Entendido
+            </button>
+        </div>
+    </div>
+    
+    <script src="preguntas.js"></script>
+    <script>
+        // Lógica de Detección de Navegadores Integrados (In-App Browsers) y Scanners QR
+        function isInAppBrowser() {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            
+            // 1. Redes sociales o scanners conocidos
+            const inAppRegex = /FBAN|FBAV|Instagram|Line|MicroMessenger|Snapchat|Twitter|LinkedIn|TikTok|Pinterest|WhatsApp/i;
+            if (inAppRegex.test(ua)) return true;
+
+            // 2. Detección profunda para Scanners de QR genéricos en iPhone/iOS
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            if (isIOS) {
+                const isSafari = /Safari/i.test(ua) && /Version/i.test(ua);
+                const isOtherLegitBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+                
+                // Si falta la firma de Safari o de otros navegadores mayores, bloqueamos.
+                if (!isSafari && !isOtherLegitBrowser) {
+                    return true;
+                }
+            }
+            
+            // 3. Android WebView genérico
+            if (/wv\)/i.test(ua)) return true;
+
+            return false;
+        }
+
+        // Mostrar el Guardián de la Brújula en iOS independientemente de si pasó la prueba del UA
+        // ya que SFSafariViewController finge ser Safari perfectamente.
+        document.addEventListener("DOMContentLoaded", () => {
+            const ua = navigator.userAgent || navigator.vendor || window.opera;
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            
+            // Si es iOS y la alerta roja de in-app browser NO está activa
+            if (isIOS && !isInAppBrowser()) {
+                setTimeout(() => {
+                    const helper = document.getElementById('ios-compass-helper');
+                    if(helper) {
+                        helper.classList.remove('hidden');
+                        helper.classList.add('flex');
+                    }
+                }, 1500); // Aparece 1.5 segundos después de cargar
+            }
+        });
+
+        function copiarEnlaceMagico() {
+            const url = window.location.href;
+            const btnText = document.getElementById('txt-copiar');
+            
+            const markSuccess = () => {
+                btnText.innerText = "✅ ¡Copiado! Pégalo en tu navegador";
+                setTimeout(() => { btnText.innerText = "📋 Copiar Enlace Directo"; }, 4000);
+            };
+
+            let copiado = false;
+
+            // Intento 1: execCommand síncrono (Necesario para engañar a los iOS WebViews)
+            try {
+                const textArea = document.createElement("textarea");
+                textArea.value = url;
+                // Hack CSS para que no parpadee ni scrollee
+                textArea.style.position = "fixed";
+                textArea.style.top = "0";
+                textArea.style.left = "0";
+                textArea.style.opacity = "0";
+                document.body.appendChild(textArea);
+                
+                // Hack crítico para iOS
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                    textArea.contentEditable = 'true';
+                    textArea.readOnly = false;
+                    const range = document.createRange();
+                    range.selectNodeContents(textArea);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                    textArea.setSelectionRange(0, 999999);
+                } else {
+                    textArea.select();
+                }
+                
+                copiado = document.execCommand('copy');
+                document.body.removeChild(textArea);
+            } catch (err) {}
+
+            if (copiado) {
+                markSuccess();
+            } 
+            // Intento 2: API moderna del portapapeles
+            else if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(markSuccess).catch(() => {
+                    // Fallback a prueba de balas si todo lo demás falla
+                    prompt("Tu dispositivo bloqueó la copia automática. Copia el enlace manualmente:", url);
+                });
+            } else {
+                // Fallback a prueba de balas si todo lo demás falla
+                prompt("Tu dispositivo bloqueó la copia automática. Copia el enlace manualmente:", url);
+            }
+        }
+
+        // Ejecutar bloqueo protector si es necesario
+        if (isInAppBrowser()) {
+            document.addEventListener("DOMContentLoaded", () => {
+                document.getElementById('app').classList.add('hidden');
+                document.getElementById('alerta-in-app').classList.remove('hidden');
+            });
+        }
+        
+        // --- DATOS DE LORE Y JUEGO ---
+        const facultadesData = {
+            "Plumargéntea": { desc: "La facultad del estilo impecable y la manipulación. El poder de la palabra, la ambición y el liderazgo es tuyo.", color: "bg-gradient-to-br from-slate-900 to-slate-800 border-slate-500", logo: "img/plumargenta.png" },
+            "Prismari": { desc: "La facultad del arte y el instinto. Eres pura emoción, creatividad desbordante y expresión espectacular.", color: "bg-gradient-to-br from-blue-900 to-red-900 border-red-500/50", logo: "img/prismari.png" },
+            "Flosmarcitus": { desc: "La facultad del pragmatismo y los ciclos. Entiendes que para que algo nuevo crezca, a veces hay que sacrificar algo más.", color: "bg-gradient-to-br from-green-950 to-emerald-900 border-green-700/50", logo: "img/flosmarcitus.png" },
+            "Sapiéntium": { desc: "La facultad de la historia y el legado. Sabes que las respuestas al futuro siempre están escondidas en la sabiduría del pasado.", color: "bg-gradient-to-br from-red-950 to-orange-900 border-orange-600/50", logo: "img/sapientum.png" },
+            "Quandrix": { desc: "La facultad de la lógica y la optimización. Para ti, el universo es un sistema de patrones esperando ser descifrados.", color: "bg-gradient-to-br from-teal-950 to-cyan-900 border-cyan-600/50", logo: "img/quandrix.png" }
+        };
+
+        const loreMotivacional = {
+            "Plumargéntea": "Afila tus palabras y prepara tu estrategia. La cima nos espera.",
+            "Prismari": "Que tu magia sea deslumbrante y tu victoria una obra maestra innegable.",
+            "Flosmarcitus": "Creceremos sobre las cenizas de nuestros rivales. Muestra nuestra tenacidad.",
+            "Sapiéntium": "Invoca la fuerza de los ancestros. Hoy escribiremos historia.",
+            "Quandrix": "Calcula cada movimiento. La victoria es el único resultado lógico."
+        };
+
+        const loreMessages = {
+            "Plumargéntea": {
+                "Prismari": "El arte es hermoso, pero la estrategia impecable y el debate estructurado gobernaron hoy.",
+                "Flosmarcitus": "Aunque la naturaleza siga su curso, hoy el poder de las palabras fue más fuerte.",
+                "Sapiéntium": "La historia recordará este día como un triunfo absoluto de la retórica y la ambición.",
+                "Quandrix": "Las variables fueron manipuladas perfectamente a su favor, demostrando que la influencia pesa más que los números.",
+                "default": "Con discursos afilados y una estrategia impecable, Plumargéntea se ha alzado con la victoria."
+            },
+            "Prismari": {
+                "Plumargéntea": "La pasión cruda y la expresión desbordante superaron a la oratoria calculada.",
+                "Flosmarcitus": "El fuego y el rayo demostraron ser más deslumbrantes que el ciclo natural del pantano.",
+                "Sapiéntium": "Una actuación explosiva que sin duda quedará grabada en los libros de historia.",
+                "Quandrix": "Un caos hermoso y artístico que desafió y desbarató cualquier ecuación rígida.",
+                "default": "Con un espectáculo de magia deslumbrante, Prismari se ha llevado la gloria."
+            },
+            "Flosmarcitus": {
+                "Plumargéntea": "Las acciones crudas de la naturaleza silenciaron hasta los discursos más elaborados.",
+                "Prismari": "La verdadera belleza prevaleció en el ciclo natural, superando a las explosiones efímeras.",
+                "Sapiéntium": "Las raíces vivas demostraron ser más fuertes y profundas que las estatuas del pasado.",
+                "Quandrix": "El crecimiento orgánico y la tenacidad superaron a las fórmulas calculadas fríamente.",
+                "default": "El ciclo de la vida triunfa. Con tenacidad y pragmatismo, Flosmarcitus florece en la cima."
+            },
+            "Sapiéntium": {
+                "Plumargéntea": "La sabiduría milenaria y la verdad hablaron más fuerte que la política moderna.",
+                "Prismari": "Los espíritus del pasado dieron un espectáculo aún más grandioso y duradero.",
+                "Flosmarcitus": "Las reliquias y el legado perduraron inquebrantables más allá del ciclo de decadencia.",
+                "Quandrix": "El peso de la historia y el heroísmo desafiaron las rígidas matemáticas del presente.",
+                "default": "Invocando el poder de los ancestros, Sapiéntium ha hecho historia al ganar la copa."
+            },
+            "Quandrix": {
+                "Plumargéntea": "La lógica pura resultó ser más contundente y eficiente que cualquier argumento político.",
+                "Prismari": "La geometría fractal creó un patrón mucho más asombroso que el caos elemental.",
+                "Flosmarcitus": "La física fundamental y el cálculo dimensional superaron a la biología pura.",
+                "Sapiéntium": "El futuro, las variables y las ecuaciones dejaron muy atrás a las tradiciones del pasado.",
+                "default": "Con cálculos perfectos y variables infinitas, Quandrix ha optimizado su camino a la victoria."
+            }
+        };
+
+        let jugadorNombre = "", jugadorApellido = "", preguntaActual = 0, puntajes = { "Plumargéntea": 0, "Prismari": 0, "Flosmarcitus": 0, "Sapiéntium": 0, "Quandrix": 0 }, preguntasSeleccionadas = []; 
+        let currentFacultadView = ""; 
+        let listaAlumnosCount = -1;
+        let marcadorRenderizado = false; 
+        
+        let jugadorData = null; 
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isAdmin = urlParams.get('admin') === 'true';
+        const isStaff = urlParams.get('staff') === 'true';
+
+        window.onload = async () => {
+            // Si está en un in-app browser, no ejecutar la lógica normal
+            if (isInAppBrowser()) return;
+
+            if (isAdmin) {
+                document.getElementById('admin-indicator').classList.remove('hidden');
+                return; 
+            }
+
+            if (isStaff) {
+                document.getElementById('staff-indicator').classList.remove('hidden');
+                document.getElementById('btn-comenzar').innerText = "Elegir Destino Directo";
+            }
+
+            const registroPrevio = localStorage.getItem('strixhaven_mago_registrado');
+            if (registroPrevio) {
+                jugadorData = JSON.parse(registroPrevio);
+                jugadorNombre = jugadorData.nombre;
+                jugadorApellido = jugadorData.apellido;
+            }
+
+            try {
+                // VERIFICACIÓN INICIAL DEL GANADOR
+                const resGanador = await fetch('api_ganador_data.php');
+                const dataGanador = await resGanador.json();
+                
+                if (dataGanador.status === 'success' && dataGanador.evento_terminado === '1') {
+                    mostrarPantallaGanador(dataGanador.ganador);
+                    return; 
+                }
+
+                // SI EL EVENTO SIGUE, CARGAMOS ESTADO NORMAL
+                const payload = { nombre: jugadorNombre, apellido: jugadorApellido };
+                if (jugadorData && jugadorData.id) payload.id = jugadorData.id;
+
+                const res = await fetch('api_puntuacion.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const diaServidor = data.dia_activo; 
+
+                    if (jugadorData && jugadorData.dia !== diaServidor) {
+                        localStorage.removeItem('strixhaven_mago_registrado');
+                        jugadorData = null;
+                        jugadorNombre = "";
+                        jugadorApellido = "";
+                    }
+
+                    if (data.evento_iniciado === '1') {
+                        mostrarPantallaMarcador(data);
+                    } else if (jugadorData) {
+                        document.getElementById("pantalla-registro").classList.add("hidden");
+                        document.getElementById("pantalla-resultado").classList.remove("hidden");
+                        document.getElementById("res-nombre").innerText = jugadorNombre + " " + jugadorApellido;
+                        
+                        if (data.jugador) {
+                            jugadorData.id = data.jugador.id;
+                            jugadorData.nombre = data.jugador.nombre;
+                            jugadorData.apellido = data.jugador.apellido;
+                            jugadorData.facultad = data.jugador.facultad;
+                            
+                            jugadorNombre = jugadorData.nombre;
+                            jugadorApellido = jugadorData.apellido;
+                            
+                            localStorage.setItem('strixhaven_mago_registrado', JSON.stringify(jugadorData));
+                            
+                            const isEntregado = data.jugador.entregado === 1 || data.jugador.entregado === '1';
+
+                            if (!data.jugador.facultad || data.jugador.facultad.trim() === "") {
+                                mostrarPantallaCambio();
+                            } else if (isEntregado && !isAdmin && !isStaff) {
+                                mostrarPantallaKitEntregado(data.jugador.facultad);
+                            } else {
+                                mostrarPantallaFinal(jugadorData.facultad);
+                            }
+                        } else {
+                            localStorage.removeItem('strixhaven_mago_registrado');
+                            location.reload();
+                            return; 
+                        }
+                    }
+                }
+            } catch(e) {
+                if (jugadorData) {
+                    document.getElementById("pantalla-registro").classList.add("hidden");
+                    document.getElementById("pantalla-resultado").classList.remove("hidden");
+                    document.getElementById("res-nombre").innerText = jugadorNombre + " " + jugadorApellido;
+                    mostrarPantallaFinal(jugadorData.facultad);
+                }
+            }
+            
+            setInterval(liveSync, 4000);
+        };
+
+        // --- FUNCIONES DEL MODAL DE CAMBIO ---
+        function abrirModalCambio() {
+            const modal = document.getElementById('modal-info-cambio');
+            const caja = document.getElementById('modal-info-cambio-caja');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                caja.classList.replace('scale-95', 'scale-100');
+                caja.classList.replace('opacity-0', 'opacity-100');
+            }, 10);
+        }
+
+        function cerrarModalCambio() {
+            const modal = document.getElementById('modal-info-cambio');
+            const caja = document.getElementById('modal-info-cambio-caja');
+            caja.classList.replace('scale-100', 'scale-95');
+            caja.classList.replace('opacity-100', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function siguienteAlumno() {
+            localStorage.removeItem('strixhaven_mago_registrado');
+            location.reload();
+        }
+
+        async function actualizarDisponibilidadStaff() {
+            try {
+                const res = await fetch('api_disponibilidad.php');
+                const data = await res.json();
+                if (data.status === 'success') {
+                    Object.keys(facultadesData).forEach(fac => {
+                        const disp = data.disponibilidad[fac] || 0;
+                        const agotado = disp <= 0;
+                        const btn = document.getElementById(`btn-staff-${fac}`);
+                        const badge = document.getElementById(`badge-staff-${fac}`);
+                        
+                        if (btn && badge) {
+                            if (agotado) {
+                                btn.onclick = null;
+                                btn.className = "flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl border transition-all grayscale opacity-50 cursor-not-allowed border-red-900/50 bg-slate-900/50";
+                                badge.className = "text-[9px] md:text-[10px] uppercase font-bold mt-1 tracking-widest text-red-500";
+                                badge.innerText = "Agotado";
+                            } else {
+                                btn.onclick = () => guardarResultadoDirecto(fac);
+                                btn.className = "flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl border transition-all hover:border-amber-500 hover:bg-slate-800 border-slate-600 bg-slate-800/80 shadow-lg cursor-pointer transform hover:scale-105";
+                                badge.className = "text-[9px] md:text-[10px] uppercase font-bold mt-1 tracking-widest text-emerald-500";
+                                badge.innerText = disp + " Disp.";
+                            }
+                        }
+                    });
+                }
+            } catch(e) {}
+        }
+
+        async function liveSync() {
+            if (isInAppBrowser()) return; // Evitar llamadas AJAX inútiles si la app está bloqueada
+            
+            // NUEVO: Actualización en tiempo real para la pantalla de selección VIP/Staff
+            if (isStaff && !document.getElementById("pantalla-seleccion").classList.contains("hidden")) {
+                actualizarDisponibilidadStaff();
+            }
+
+            try {
+                const resGanador = await fetch('api_ganador_data.php');
+                const dataGanador = await resGanador.json();
+                
+                if (dataGanador.status === 'success') {
+                    const isWinnerViewVisible = !document.getElementById("vista-ganador-final").classList.contains("hidden");
+                    
+                    if (dataGanador.evento_terminado === '1') {
+                        if (!isWinnerViewVisible) {
+                            mostrarPantallaGanador(dataGanador.ganador);
+                        }
+                        return; 
+                    } else if (dataGanador.evento_terminado === '0' && isWinnerViewVisible) {
+                        location.reload(); 
+                        return;
+                    }
+                }
+
+                const payload = { nombre: jugadorNombre, apellido: jugadorApellido };
+                if (jugadorData && jugadorData.id) payload.id = jugadorData.id;
+
+                const res = await fetch('api_puntuacion.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+
+                    const isScoreboardVisible = !document.getElementById("vista-marcador-cerrado").classList.contains("hidden");
+                    const evIniciado = data.evento_iniciado === '1';
+
+                    if (evIniciado && !isScoreboardVisible) {
+                        mostrarPantallaMarcador(data);
+                    } else if (!evIniciado && isScoreboardVisible) {
+                        marcadorRenderizado = false;
+                        if (jugadorData && !isAdmin && !isStaff) {
+                            location.reload(); 
+                        }
+                    }
+
+                    if (document.getElementById("pantalla-resultado").classList.contains("hidden")) return;
+
+                    if (jugadorNombre !== "" && !data.jugador && !isAdmin && !isStaff) {
+                        localStorage.removeItem('strixhaven_mago_registrado');
+                        location.reload();
+                        return; 
+                    }
+
+                    if (data.jugador && !isAdmin && !isStaff) {
+                        if (data.jugador.nombre !== jugadorNombre || data.jugador.apellido !== jugadorApellido) {
+                            jugadorNombre = data.jugador.nombre;
+                            jugadorApellido = data.jugador.apellido;
+                            if (jugadorData) {
+                                jugadorData.nombre = jugadorNombre;
+                                jugadorData.apellido = jugadorApellido;
+                                localStorage.setItem('strixhaven_mago_registrado', JSON.stringify(jugadorData));
+                            }
+                            document.getElementById("res-nombre").innerText = jugadorNombre + " " + jugadorApellido;
+                        }
+
+                        const currentFac = (jugadorData && jugadorData.facultad) ? jugadorData.facultad.trim() : "";
+                        const newFac = (data.jugador.facultad || "").trim();
+                        const isEntregado = data.jugador.entregado === 1 || data.jugador.entregado === '1';
+                        
+                        if (currentFac !== newFac) {
+                            if (jugadorData) {
+                                jugadorData.facultad = newFac;
+                                localStorage.setItem('strixhaven_mago_registrado', JSON.stringify(jugadorData));
+                            }
+                        }
+
+                        if (!evIniciado) {
+                            if (newFac === "") {
+                                mostrarPantallaCambio();
+                            } else if (isEntregado) {
+                                mostrarPantallaKitEntregado(newFac);
+                            } else {
+                                mostrarPantallaFinal(newFac);
+                            }
+                        }
+                    }
+
+                    if (evIniciado && isScoreboardVisible) {
+                        Object.keys(facultadesData).forEach(fac => {
+                            const pts = data.marcador[fac] || 0;
+                            const el = document.getElementById(`idx-pts-${fac}`);
+                            if (el && parseInt(el.innerText) !== pts) {
+                                el.innerText = pts;
+                                el.classList.add('point-update');
+                                setTimeout(() => el.classList.remove('point-update'), 400);
+                            }
+                        });
+                        if (data.jugador && data.jugador.puntos !== undefined) {
+                            const elAporte = document.getElementById('idx-aporte-personal');
+                            if(elAporte && parseInt(elAporte.innerText) !== data.jugador.puntos) {
+                                elAporte.innerText = data.jugador.puntos;
+                                elAporte.classList.add('point-update');
+                                setTimeout(() => elAporte.classList.remove('point-update'), 400);
+                            }
+                        }
+                    }
+
+                    if (currentFacultadView !== "" && !document.getElementById("lista-jugadores-cambio").classList.contains("hidden")) {
+                        verJugadoresFacultad(currentFacultadView, true);
+                    }
+                }
+            } catch(e) {}
+        }
+
+        function mostrarPantallaKitEntregado(facultad) {
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            document.getElementById("pantalla-resultado").classList.remove("hidden");
+            document.getElementById("res-titulo-base").classList.add("hidden");
+            document.getElementById("res-subtitulo").classList.add("hidden");
+            document.getElementById("tarjeta-facultad").classList.add("hidden");
+            
+            document.getElementById("vista-resultado-normal").classList.add("hidden");
+            document.getElementById("vista-cambio-facultad").classList.add("hidden");
+            document.getElementById("vista-marcador-cerrado").classList.add("hidden");
+            document.getElementById("vista-ganador-final").classList.add("hidden");
+
+            if (facultad && facultadesData[facultad]) {
+                document.getElementById('kit-entregado-logo').src = facultadesData[facultad].logo;
+                document.getElementById('kit-entregado-facultad').innerText = facultad;
+                document.getElementById('kit-entregado-lore').innerText = `"${loreMotivacional[facultad]}"`;
+                
+                // Mantenemos el tamaño responsivo en el título
+                document.getElementById('kit-entregado-facultad').className = `font-extrabold mb-2 uppercase font-magical drop-shadow-md text-white text-center w-full whitespace-nowrap text-[clamp(1.5rem,7vw,3rem)] ${facultad === 'Plumargéntea' || facultad === 'Flosmarcitus' ? 'tracking-normal' : 'tracking-widest'}`;
+            }
+
+            document.getElementById("vista-kit-entregado").classList.remove("hidden");
+        }
+
+        function mostrarPantallaGanador(ganador) {
+            if (!ganador) return;
+            ganador = ganador.trim();
+
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            document.getElementById("res-titulo-base").classList.add("hidden");
+            document.getElementById("res-subtitulo").classList.add("hidden");
+            document.getElementById("tarjeta-facultad").classList.add("hidden");
+            document.getElementById("vista-resultado-normal").classList.add("hidden");
+            document.getElementById("vista-cambio-facultad").classList.add("hidden");
+            document.getElementById("vista-marcador-cerrado").classList.add("hidden");
+            document.getElementById("vista-kit-entregado").classList.add("hidden");
+
+            if (document.getElementById("btn-siguiente")) {
+                document.getElementById("btn-siguiente").classList.add("hidden");
+            }
+
+            document.getElementById("pantalla-resultado").classList.remove("hidden");
+            document.getElementById("vista-ganador-final").classList.remove("hidden");
+
+            const miFacultad = (jugadorData && jugadorData.facultad) ? jugadorData.facultad.trim() : null;
+            const esGanador = miFacultad === ganador;
+            
+            const tituloEl = document.getElementById("ganador-titulo-principal");
+            const msjEl = document.getElementById("mensaje-ganador-final");
+            const logoEl = document.getElementById("img-ganador-final");
+            const nombreEl = document.getElementById("nombre-ganador-final");
+            const bgEl = document.getElementById("bg-ganador-final");
+            const tarjetaEl = document.getElementById("tarjeta-ganador-final");
+
+            const facData = facultadesData[ganador];
+            if (facData) {
+                logoEl.src = facData.logo;
+                nombreEl.innerText = ganador;
+                
+                const colorClasses = facData.color.split(' ');
+                const borderClass = colorClasses.find(c => c.startsWith('border-'));
+                const bgClasses = colorClasses.filter(c => !c.startsWith('border-')).join(' ');
+
+                tarjetaEl.className = `p-8 md:p-10 rounded-[3rem] shadow-[0_0_50px_rgba(0,0,0,0.6)] text-white mb-6 transform transition-all border ${borderClass} relative overflow-hidden group max-w-2xl mx-auto w-full`;
+                bgEl.className = `absolute inset-0 opacity-40 animate-pulse ${bgClasses}`;
+                
+                nombreEl.className = `font-magical font-black uppercase mb-4 drop-shadow-lg whitespace-nowrap leading-tight text-center w-full px-2 text-[clamp(1.5rem,6.5vw,3rem)] md:text-5xl ${ganador === 'Plumargéntea' || ganador === 'Flosmarcitus' ? 'tracking-normal' : 'tracking-widest'}`;
+            }
+
+            if (esGanador) {
+                tituloEl.innerText = "¡Le has traído gloria a tu facultad!";
+                msjEl.innerHTML = "<span class='text-amber-400 font-bold block mb-2 text-xl md:text-2xl'>¡Felicidades Campeón!</span> Tu esfuerzo y tus victorias han sido fundamentales. Pasa al mostrador con este mensaje para recibir tu premio.";
+            } else {
+                tituloEl.innerText = `¡${ganador} es la facultad campeona!`;
+                
+                let loreMsg = loreMessages[ganador]["default"];
+                if (miFacultad && loreMessages[ganador][miFacultad]) {
+                    loreMsg += " " + loreMessages[ganador][miFacultad];
+                }
+                
+                msjEl.innerHTML = `${loreMsg}<br><br><span class='text-sm text-slate-400 block mt-4'>¡Gracias por participar y representar a tu propia facultad con honor!</span>`;
+            }
+        }
+
+        function mostrarAlerta(msg, tit) {
+            document.getElementById('alerta-titulo').innerText = tit;
+            document.getElementById('alerta-mensaje').innerText = msg;
+            document.getElementById('btn-cerrar-alerta').classList.remove('hidden');
+            document.getElementById('alerta-magica').classList.remove('hidden');
+        }
+
+        // NUEVO: Función de Alerta Inescapable para bloqueos de seguridad
+        function mostrarAlertaInescapable(msg, tit) {
+            document.getElementById('alerta-titulo').innerText = tit;
+            document.getElementById('alerta-mensaje').innerText = msg;
+            document.getElementById('btn-cerrar-alerta').classList.add('hidden'); // Oculta el botón
+            document.getElementById('alerta-magica').classList.remove('hidden');
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        async function iniciarQuiz() {
+            const inputN = document.getElementById("nombreJugador");
+            const inputA = document.getElementById("apellidoJugador");
+            
+            if(inputN.value.trim().length < 2 || inputA.value.trim().length < 2) { 
+                mostrarAlerta("Tu firma está incompleta. Ingresa nombre y apellido para continuar.", "Firma Incompleta");
+                return; 
+            }
+
+            try {
+                // NUEVO: Bloqueo Inescapable antes de iniciar si las inscripciones están cerradas
+                if (!isAdmin && !isStaff) {
+                    const checkRes = await fetch('api_estado.php');
+                    const checkData = await checkRes.json();
+                    if (checkData.status === 'success' && checkData.abierto === '0') {
+                        mostrarAlertaInescapable("Las inscripciones han sido cerradas por el oráculo. Por favor, dirígete al mostrador para solucionar tu registro.", "Inscripciones Cerradas");
+                        return;
+                    }
+                }
+
+                const resWin = await fetch('api_ganador_data.php');
+                const dataWin = await resWin.json();
+                
+                if(dataWin.status === 'success' && dataWin.evento_terminado === '1') {
+                    mostrarPantallaGanador(dataWin.ganador);
+                    return;
+                }
+
+                const res = await fetch('api_puntuacion.php', { method: 'POST', body: JSON.stringify({}) });
+                const data = await res.json();
+                
+                if(data.evento_iniciado === '1') {
+                    mostrarPantallaMarcador(data);
+                    return;
+                }
+            } catch(e) {
+                mostrarAlerta("El oráculo no responde. Revisa tu conexión mágica.", "Error de Conexión");
+                return;
+            }
+            
+            jugadorNombre = inputN.value.trim();
+            jugadorApellido = inputA.value.trim();
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            
+            if (isStaff) {
+                mostrarSeleccionStaff();
+            } else {
+                preguntasSeleccionadas = shuffle([...bancoPreguntas]).slice(0, 6);
+                document.getElementById("pantalla-quiz").classList.remove("hidden");
+                mostrarPregunta();
+            }
+        }
+
+        async function mostrarSeleccionStaff() {
+            document.getElementById("pantalla-seleccion").classList.remove("hidden");
+            document.getElementById("contenedor-seleccion-facultades").innerHTML = `<p class="col-span-full text-slate-400 italic text-center py-8">Consultando disponibilidad al oráculo...</p>`;
+
+            try {
+                const res = await fetch('api_disponibilidad.php');
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    const contenedor = document.getElementById("contenedor-seleccion-facultades");
+                    contenedor.innerHTML = Object.keys(facultadesData).map(fac => {
+                        const disp = data.disponibilidad[fac] || 0;
+                        const agotado = disp <= 0;
+                        const cssClass = agotado
+                            ? "grayscale opacity-50 cursor-not-allowed border-red-900/50 bg-slate-900/50"
+                            : "hover:border-amber-500 hover:bg-slate-800 border-slate-600 bg-slate-800/80 shadow-lg cursor-pointer transform hover:scale-105";
+
+                        return `
+                            <div id="btn-staff-${fac}" onclick="${agotado ? '' : `guardarResultadoDirecto('${fac}')`}" class="flex flex-col items-center justify-center p-3 md:p-5 rounded-2xl border transition-all ${cssClass}">
+                                <img src="${facultadesData[fac].logo}" class="w-12 h-12 md:w-16 md:h-16 mb-3 object-contain drop-shadow-md">
+                                <span class="font-magical text-[10px] sm:text-xs md:text-sm font-bold text-slate-200 tracking-wider uppercase text-center w-full truncate">${fac}</span>
+                                <span id="badge-staff-${fac}" class="text-[9px] md:text-[10px] uppercase font-bold mt-1 tracking-widest ${agotado ? 'text-red-500' : 'text-emerald-500'}">${agotado ? 'Agotado' : disp + ' Disp.'}</span>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    mostrarAlerta("Error al cargar disponibilidad.", "Error Mágico");
+                }
+            } catch (e) {
+                mostrarAlerta("Falla de conexión al consultar el inventario.", "Error de Red");
+            }
+        }
+
+        function guardarResultadoDirecto(facultad) {
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            fetch('guardar_resultado.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre: jugadorNombre, apellido: jugadorApellido, facultad_elegida: facultad })
+            }).then(res => res.json()).then(response => {
+                if(response.status === 'success') {
+                    if (!isAdmin) {
+                        jugadorData = {
+                            id: response.id,
+                            nombre: jugadorNombre,
+                            apellido: jugadorApellido,
+                            facultad: response.facultad,
+                            dia: response.dia 
+                        };
+                        localStorage.setItem('strixhaven_mago_registrado', JSON.stringify(jugadorData));
+                    }
+                    window.location.replace('index.html');
+                } else if(response.status === 'sold_out') {
+                    mostrarAlerta(response.message, "Atención Requerida");
+                    document.getElementById('btn-cerrar-alerta').classList.add('hidden');
+                } else {
+                    mostrarAlerta("Las sombras interfieren: " + response.message, "Error Mágico");
+                    document.getElementById("pantalla-registro").classList.remove("hidden");
+                }
+            }).catch(e => {
+                mostrarAlerta("Se perdió la conexión con el Gran Archivo.", "Error de Red");
+                document.getElementById("pantalla-registro").classList.remove("hidden");
+            });
+        }
+
+        function mostrarPregunta() {
+            const data = preguntasSeleccionadas[preguntaActual];
+            const romanos = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+            document.getElementById("indicador-pregunta").innerText = `Pregunta ${romanos[preguntaActual]} de VI`;
+            document.getElementById("texto-pregunta").innerText = data.pregunta;
+            
+            for(let i=0; i<6; i++){
+                document.getElementById(`p-dot-${i}`).className = `w-2.5 h-2.5 md:w-3 md:h-3 rotate-45 transition-all duration-300 ${i <= preguntaActual ? "bg-amber-500 shadow-[0_0_8px_#f59e0b]" : "bg-slate-700"}`;
+            }
+
+            const contenedor = document.getElementById("contenedor-respuestas");
+            contenedor.innerHTML = "";
+            let respuestasMezcladas = shuffle([...data.respuestas]);
+            respuestasMezcladas.forEach(res => {
+                const btn = document.createElement("button");
+                btn.className = "w-full text-left p-4 md:p-5 text-sm md:text-base rounded-xl border border-slate-700 bg-slate-800/50 text-slate-300 hover:border-amber-500 hover:bg-slate-800 hover:text-amber-50 hover:shadow-[0_0_15px_rgba(245,158,11,0.2)] transition-all duration-200 font-medium leading-relaxed";
+                btn.innerText = res.texto;
+                btn.onclick = () => {
+                    puntajes[res.valor]++;
+                    preguntaActual++;
+                    if(preguntaActual < 6) mostrarPregunta(); else calcularResultado();
+                };
+                contenedor.appendChild(btn);
+            });
+        }
+
+        async function calcularResultado() {
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            
+            // NUEVO: Bloqueo Inescapable antes de guardar por si alguien completó el quiz después de cerrar los registros
+            if (!isAdmin && !isStaff) {
+                try {
+                    const checkRes = await fetch('api_estado.php');
+                    const checkData = await checkRes.json();
+                    if (checkData.status === 'success' && checkData.abierto === '0') {
+                        mostrarAlertaInescapable("Las inscripciones han sido cerradas por el oráculo. Por favor, dirígete al mostrador para solucionar tu registro.", "Inscripciones Cerradas");
+                        return;
+                    }
+                } catch(e) {}
+            }
+
+            fetch('guardar_resultado.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre: jugadorNombre, apellido: jugadorApellido, puntajes: puntajes })
+            }).then(res => res.json()).then(response => {
+                
+                if(response.status === 'success') {
+                    if (!isAdmin && !isStaff) {
+                        jugadorData = {
+                            id: response.id,
+                            nombre: jugadorNombre,
+                            apellido: jugadorApellido,
+                            facultad: response.facultad,
+                            dia: response.dia 
+                        };
+                        localStorage.setItem('strixhaven_mago_registrado', JSON.stringify(jugadorData));
+                    }
+                    mostrarPantallaFinal(response.facultad);
+                } else if(response.status === 'sold_out') {
+                    mostrarAlerta(response.message, "Atención Requerida");
+                    document.getElementById('btn-cerrar-alerta').classList.add('hidden');
+                } else {
+                    mostrarAlerta("Las sombras interfieren: " + response.message, "Error Mágico");
+                    document.getElementById("pantalla-registro").classList.remove("hidden");
+                }
+
+            }).catch(e => {
+                mostrarAlerta("Se perdió la conexión con el Gran Archivo.", "Error de Red");
+                document.getElementById("pantalla-registro").classList.remove("hidden");
+            });
+        }
+        
+        function mostrarPantallaFinal(ganadora) {
+            if (!ganadora) return;
+            ganadora = ganadora.trim();
+
+            // CORRECCIÓN: Limpiamos el texto de "Estás cambiando de Facultad" si el usuario volvió a ser asignado.
+            const subtituloEl = document.getElementById("res-subtitulo");
+            if (subtituloEl.innerHTML.includes("¡Estás cambiando de Facultad!")) {
+                subtituloEl.innerHTML = "Ya has sido seleccionado en una facultad.";
+            } else if (subtituloEl.innerHTML.trim() === "") {
+                subtituloEl.innerHTML = "Has sido asignado por el oráculo.";
+            }
+
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            document.getElementById("pantalla-resultado").classList.remove("hidden");
+            document.getElementById("res-titulo-base").classList.remove("hidden");
+            document.getElementById("res-subtitulo").classList.remove("hidden");
+            document.getElementById("tarjeta-facultad").classList.remove("hidden");
+
+            document.getElementById("res-nombre").innerText = jugadorNombre + " " + jugadorApellido;
+            
+            document.getElementById("vista-cambio-facultad").classList.add("hidden");
+            document.getElementById("vista-marcador-cerrado").classList.add("hidden");
+            document.getElementById("vista-kit-entregado").classList.add("hidden");
+            document.getElementById("vista-ganador-final").classList.add("hidden");
+            document.getElementById("vista-resultado-normal").classList.remove("hidden");
+
+            const titulo = document.getElementById("res-facultad");
+            titulo.innerText = ganadora;
+            
+            // CORRECCIÓN RESPONSIVA: Utilizamos clamp para el tamaño del texto según el ancho de la pantalla y forzamos a una sola línea (whitespace-nowrap)
+            titulo.className = `font-extrabold mb-4 uppercase font-magical drop-shadow-lg whitespace-nowrap text-center leading-tight w-full px-2 text-[clamp(1.5rem,6.5vw,3rem)] md:text-5xl ${ganadora === "Plumargéntea" || ganadora === "Flosmarcitus" ? 'tracking-normal' : 'tracking-wider'}`;
+            
+            if (facultadesData[ganadora]) {
+                document.getElementById("res-descripcion").innerText = facultadesData[ganadora].desc;
+                document.getElementById("res-logo").src = facultadesData[ganadora].logo;
+                document.getElementById("tarjeta-facultad").className = `p-6 md:p-10 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.6)] text-white mb-6 transform md:scale-105 transition-all border border-white/20 relative overflow-hidden group max-w-lg mx-auto w-full ${facultadesData[ganadora].color}`;
+            }
+
+            // Ocultar mensaje de caja a Kioscos Admin/Staff
+            const instruc = document.getElementById('instrucciones-kit');
+            if (isAdmin || isStaff) {
+                document.getElementById('btn-siguiente').classList.remove('hidden');
+                document.getElementById('btn-siguiente').classList.add('block');
+                if (instruc) instruc.classList.add('hidden');
+            } else {
+                if (instruc) instruc.classList.remove('hidden');
+            }
+        }
+
+        function generarBotonesCambio() {
+            const btnContainer = document.getElementById("botones-cambio");
+            btnContainer.innerHTML = Object.keys(facultadesData).map(fac => `
+                <button onclick="verJugadoresFacultad('${fac}')" class="flex-1 flex flex-col items-center justify-center bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg p-1.5 md:p-3 transition-colors shadow-lg hover:border-amber-500 min-w-0 overflow-hidden">
+                    <img src="${facultadesData[fac].logo}" class="w-6 h-6 md:w-10 md:h-10 mb-1 object-contain drop-shadow-md">
+                    <span class="text-[5px] sm:text-[7px] md:text-[9px] lg:text-[10px] font-bold font-magical tracking-tighter text-slate-200 uppercase text-center w-full whitespace-nowrap overflow-hidden text-ellipsis">${fac}</span>
+                </button>
+            `).join('');
+        }
+
+        function mostrarPantallaCambio() {
+            generarBotonesCambio();
+            
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            document.getElementById("pantalla-resultado").classList.remove("hidden");
+            document.getElementById("res-titulo-base").classList.remove("hidden");
+            document.getElementById("res-subtitulo").classList.remove("hidden");
+            document.getElementById("tarjeta-facultad").classList.remove("hidden");
+
+            document.getElementById("res-subtitulo").className = "text-slate-400 mb-6 text-sm md:text-base italic px-4";
+            document.getElementById("res-subtitulo").innerHTML = `
+                <span class="text-2xl md:text-3xl font-extrabold text-amber-500 font-magical block mb-2 drop-shadow-md tracking-wider">¡Estás cambiando de Facultad!</span>
+                <span class="text-slate-300">Por favor elige la facultad a la que quieres cambiar para ver quién es parte de esa facultad y pedirle un cambio.</span>
+            `;
+            
+            document.getElementById("vista-resultado-normal").classList.add("hidden");
+            document.getElementById("vista-marcador-cerrado").classList.add("hidden");
+            document.getElementById("vista-kit-entregado").classList.add("hidden");
+            document.getElementById("vista-ganador-final").classList.add("hidden");
+            document.getElementById("vista-cambio-facultad").classList.remove("hidden");
+            document.getElementById("tarjeta-facultad").className = `p-4 md:p-6 rounded-3xl shadow-[0_0_40px_rgba(0,0,0,0.6)] text-white mb-4 transform transition-all border border-white/20 relative overflow-hidden group max-w-2xl mx-auto w-full bg-slate-900/80`;
+        }
+
+        async function verJugadoresFacultad(fac, silent = false) {
+            currentFacultadView = fac;
+            const listaDiv = document.getElementById("lista-jugadores-cambio");
+            const ul = document.getElementById("ul-jugadores-cambio");
+            const titulo = document.getElementById("titulo-lista-cambio");
+
+            listaDiv.classList.remove("hidden");
+            listaDiv.classList.add("flex"); 
+            
+            if (!silent) {
+                titulo.innerHTML = `<img src="${facultadesData[fac].logo}" class="w-5 h-5 inline-block drop-shadow-md mr-1"> Alumnos en ${fac}`;
+                ul.innerHTML = `<li class="col-span-full text-center text-slate-500 italic py-6">Consultando al oráculo...</li>`;
+            }
+
+            try {
+                const res = await fetch('api_jugadores_facultad.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ facultad: fac })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    if (silent && listaAlumnosCount === data.jugadores.length) return; 
+                    
+                    listaAlumnosCount = data.jugadores.length;
+                    titulo.innerHTML = `<img src="${facultadesData[fac].logo}" class="w-5 h-5 inline-block drop-shadow-md mr-1"> Alumnos en ${fac} <span class="text-slate-400 ml-auto text-xs">(${data.jugadores.length})</span>`;
+                    
+                    if (data.jugadores.length === 0) {
+                        ul.innerHTML = `<li class="col-span-full text-center text-slate-500 italic py-6">No hay alumnos asignados a esta facultad hoy.</li>`;
+                    } else {
+                        ul.innerHTML = data.jugadores.map(j => `
+                            <li class="bg-slate-800/60 border border-slate-600/50 rounded-xl p-2 md:p-3 flex items-center gap-3 hover:bg-slate-700/80 hover:border-amber-500/50 transition-all shadow-sm">
+                                <div class="w-6 h-6 md:w-7 md:h-7 rounded-full bg-slate-900 border border-amber-600/30 flex items-center justify-center flex-shrink-0">
+                                    <span class="text-amber-500 text-[10px] md:text-xs">✦</span>
+                                </div>
+                                <span class="font-bold tracking-wide truncate text-xs md:text-sm">${j.nombre} ${j.apellido}</span>
+                            </li>
+                        `).join('');
+                    }
+                } else if (!silent) {
+                    ul.innerHTML = `<li class="col-span-full text-center text-red-500 py-6">Error al consultar los registros.</li>`;
+                }
+            } catch (e) {
+                if (!silent) ul.innerHTML = `<li class="col-span-full text-center text-red-500 py-6">Falla de conexión mágica.</li>`;
+            }
+        }
+
+        function mostrarPantallaMarcador(data) {
+            document.getElementById("pantalla-registro").classList.add("hidden");
+            document.getElementById("pantalla-quiz").classList.add("hidden");
+            document.getElementById("pantalla-seleccion").classList.add("hidden");
+            
+            document.getElementById("pantalla-resultado").classList.remove("hidden");
+            document.getElementById("res-titulo-base").classList.add("hidden");
+            document.getElementById("res-subtitulo").classList.add("hidden");
+            document.getElementById("tarjeta-facultad").classList.add("hidden");
+            
+            document.getElementById("vista-resultado-normal").classList.add("hidden");
+            document.getElementById("vista-cambio-facultad").classList.add("hidden");
+            document.getElementById("vista-ganador-final").classList.add("hidden");
+            document.getElementById("vista-kit-entregado").classList.add("hidden");
+            
+            document.getElementById("vista-marcador-cerrado").classList.remove("hidden");
+
+            if (marcadorRenderizado) return;
+
+            const container = document.getElementById("contenedor-marcador");
+            let html = '';
+
+            if (data.jugador && data.jugador.facultad && data.jugador.facultad.trim() !== "") {
+                const miFac = data.jugador.facultad;
+                const otras = Object.keys(facultadesData).filter(f => f !== miFac);
+
+                html += `<div class="flex flex-row justify-center gap-2 md:gap-4 mb-6">`;
+                otras.forEach(fac => {
+                    const pts = data.marcador[fac] || 0;
+                    html += `
+                    <div class="bg-slate-800/40 border border-slate-600/30 rounded-xl p-2 md:p-3 flex flex-col items-center justify-center text-center shadow-sm flex-1 max-w-[80px] md:max-w-[100px] opacity-80 min-w-0">
+                        <img src="${facultadesData[fac].logo}" class="w-6 h-6 md:w-8 md:h-8 mb-1 object-contain drop-shadow-sm grayscale-[30%]">
+                        <span class="text-[6px] sm:text-[7px] md:text-[9px] font-bold font-magical tracking-tighter text-slate-400 uppercase text-center w-full whitespace-nowrap overflow-hidden text-ellipsis">${fac}</span>
+                        <span id="idx-pts-${fac}" class="text-base md:text-xl font-black text-slate-300 mt-1 transition-all duration-300 inline-block">${pts}</span>
+                    </div>`;
+                });
+                html += `</div>`;
+
+                const misPts = data.marcador[miFac] || 0;
+                const aporte = data.jugador.puntos || 0;
+                html += `
+                <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-500 rounded-[2.5rem] p-8 md:p-10 flex flex-col items-center justify-center text-center shadow-[0_0_50px_rgba(245,158,11,0.3)] max-w-sm mx-auto relative overflow-hidden transform hover:scale-[1.02] transition-transform">
+                    <div class="absolute inset-0 bg-amber-500/10 animate-pulse"></div>
+                    <img src="${facultadesData[miFac].logo}" class="w-28 h-28 md:w-36 md:h-36 mb-4 object-contain drop-shadow-[0_0_30px_rgba(245,158,11,0.6)] relative z-10">
+                    <span class="text-sm md:text-lg font-bold font-magical tracking-widest text-amber-400 uppercase relative z-10">${miFac}</span>
+                    <span id="idx-pts-${miFac}" class="text-6xl md:text-8xl font-black text-white mt-1 drop-shadow-lg relative z-10 transition-all duration-300 inline-block">${misPts}</span>
+                    
+                    <div class="mt-6 pt-4 border-t border-amber-500/30 w-full relative z-10 bg-black/20 rounded-xl p-3">
+                        <span class="block text-[10px] md:text-xs font-bold text-slate-300 uppercase tracking-widest mb-1">Puntos que tú aportaste:</span>
+                        <span class="text-xl md:text-2xl font-black text-amber-400 drop-shadow-md"><span id="idx-aporte-personal" class="transition-all duration-300 inline-block">${aporte}</span> Puntos</span>
+                    </div>
+                </div>`;
+                
+            } else {
+                html += `<div class="grid grid-cols-1 md:grid-cols-5 gap-3 md:gap-4 w-full">`;
+                Object.keys(facultadesData).forEach(fac => {
+                    const pts = data.marcador[fac] || 0;
+                    html += `
+                    <div class="bg-slate-800/60 border border-slate-600/50 rounded-2xl p-4 md:p-6 flex flex-col items-center justify-center text-center shadow-lg w-full transition-transform hover:scale-105 min-w-0">
+                        <img src="${facultadesData[fac].logo}" class="w-16 h-16 md:w-10 md:h-10 lg:w-14 lg:h-14 mb-3 object-contain drop-shadow-md">
+                        <span class="text-[10px] sm:text-xs md:text-[10px] lg:text-xs font-bold font-magical tracking-tighter text-slate-300 uppercase text-center w-full whitespace-nowrap overflow-hidden text-ellipsis">${fac}</span>
+                        <span id="idx-pts-${fac}" class="text-5xl md:text-2xl lg:text-4xl font-black text-amber-500 mt-2 drop-shadow-md transition-all duration-300 inline-block">${pts}</span>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+            
+            container.innerHTML = html;
+            marcadorRenderizado = true;
+        }
+    </script>
+</body>
+</html>
